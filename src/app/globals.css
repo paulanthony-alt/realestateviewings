@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+/*
+ * Estate Studio design tokens.
+ * Palette: limestone / paper for light editorial sections, near-black
+ * "screening room" for cinematic sections, stone + taupe for quiet surfaces,
+ * and a single restrained bronze accent. All text pairings are ≥ 4.5:1.
+ */
+@theme {
+  --color-limestone: #f4f0e9;
+  --color-paper: #faf8f4;
+  --color-stone: #e9e3d9;
+  --color-stone-deep: #d9d0c2;
+  --color-taupe: #b4a898;
+  --color-ash: #615a51; /* secondary text on light */
+  --color-ink: #1c1a17; /* primary text on light */
+  --color-night: #151412; /* cinematic background */
+  --color-night-soft: #1f1d1a;
+  --color-night-line: #34302b;
+  --color-mist: #ece6dc; /* primary text on dark */
+  --color-fog: #a39a8d; /* secondary text on dark */
+  --color-bronze: #80562f; /* accent text on light */
+  --color-bronze-light: #c79f74; /* accent on dark */
+  --color-olive: #5b6146;
+  --color-alert: #9b3b2a;
+
+  --font-serif: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(3rem, 7.2vw, 7.25rem);
+  --text-display--line-height: 0.95;
+  --text-headline: clamp(2.25rem, 4.4vw, 4.25rem);
+  --text-headline--line-height: 1.02;
+  --text-title: clamp(1.75rem, 2.6vw, 2.5rem);
+  --text-title--line-height: 1.1;
+
+  --tracking-label: 0.14em;
+
+  --ease-film: cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    background: var(--color-limestone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "kern";
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-limestone);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-bronze);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible,
+  [data-theme="dark"] :focus-visible {
+    outline-color: var(--color-bronze-light);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Page gutters shared by every section so edges always align. */
+  .frame {
+    width: 100%;
+    max-width: 92rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  /* Small uppercase metadata — used like film credits, not as decoration. */
+  .label {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-studio {
+    max-width: 68ch;
+    line-height: 1.7;
+  }
+  .prose-studio h2 {
+    font-family: var(--font-serif);
+    font-size: 1.9rem;
+    line-height: 1.15;
+    margin-top: 3rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose-studio h3 {
+    font-weight: 600;
+    margin-top: 1.75rem;
+    margin-bottom: 0.4rem;
+  }
+  .prose-studio p,
+  .prose-studio ul {
+    margin-bottom: 1rem;
+    color: var(--color-ash);
+  }
+  .prose-studio ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose-studio li {
+    margin-bottom: 0.35rem;
+  }
+  .prose-studio a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* Animated underline for text links. */
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s var(--ease-film);
+    padding-bottom: 2px;
+  }
+  .link-line:hover,
+  .link-line:focus-visible,
+  .link-line[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+}
+
+/* Subtle film grain for dark cinematic sections (static, no animation). */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.9s var(--ease-film) both;
+}
