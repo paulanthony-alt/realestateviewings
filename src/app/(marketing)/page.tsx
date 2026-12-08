@@ -34,6 +34,8 @@ export default function HomePage() {
           aria-hidden="true"
           className="absolute inset-0 z-[1] bg-[linear-gradient(to_top,rgba(21,20,18,0.92)_0%,rgba(21,20,18,0.55)_38%,rgba(21,20,18,0.05)_70%),linear-gradient(to_right,rgba(21,20,18,0.55),rgba(21,20,18,0)_60%)]"
         />
+        {/* On narrow screens the copy covers most of the frame: an even scrim keeps it legible. */}
+        <div aria-hidden="true" className="absolute inset-0 z-[1] bg-night/35 md:hidden" />
         <div className="frame relative z-[2] mt-auto pb-10 pt-40 md:pb-14">
           <div className="max-w-[60rem]">
             <Eyebrow className="rise text-mist/80">Cinematic property films</Eyebrow>

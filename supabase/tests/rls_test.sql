@@ -22,6 +22,10 @@ values ('10000000-0000-0000-0000-00000000000a', 'preview', 'landscape', 'a/unpub
        ('10000000-0000-0000-0000-00000000000a', 'preview', 'landscape', 'a/published.mp4', 'p.mp4', 'video/mp4', 10, now(), now());
 
 insert into public.internal_notes (order_id, body) values ('10000000-0000-0000-0000-00000000000a', 'secret note');
+insert into public.production_plans (order_id) values ('10000000-0000-0000-0000-00000000000a');
+insert into public.generation_jobs (order_id) values ('10000000-0000-0000-0000-00000000000a');
+insert into public.qa_checks (order_id) values ('10000000-0000-0000-0000-00000000000a');
+insert into public.audit_log (action, target_type, target_id) values ('test', 'order', '10000000-0000-0000-0000-00000000000a');
 
 -- Helper -------------------------------------------------------------------
 create or replace function pg_temp.expect(label text, actual bigint, expected bigint) returns void
@@ -49,6 +53,10 @@ select pg_temp.expect('alice sees only customer-visible events', (select count(*
 select pg_temp.expect('alice sees only published deliverables', (select count(*) from public.deliverables), 1);
 select pg_temp.expect('alice cannot read internal notes', (select count(*) from public.internal_notes), 0);
 select pg_temp.expect('alice sees only her profile', (select count(*) from public.profiles), 1);
+select pg_temp.expect('alice cannot read production plans', (select count(*) from public.production_plans), 0);
+select pg_temp.expect('alice cannot read generation jobs', (select count(*) from public.generation_jobs), 0);
+select pg_temp.expect('alice cannot read QA checks', (select count(*) from public.qa_checks), 0);
+select pg_temp.expect('alice cannot read the audit log', (select count(*) from public.audit_log), 0);
 
 -- Writes are denied for customers (no write policies exist).
 do $$ begin
