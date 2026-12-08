@@ -58,15 +58,22 @@ select pg_temp.expect('alice cannot read generation jobs', (select count(*) from
 select pg_temp.expect('alice cannot read QA checks', (select count(*) from public.qa_checks), 0);
 select pg_temp.expect('alice cannot read the audit log', (select count(*) from public.audit_log), 0);
 
--- Writes are denied for customers (no write policies exist).
+-- Writes are denied for customers: no write grants and no write policies.
+-- Either a privilege error or zero affected rows counts as blocked.
 do $$ begin
-  update public.orders set price_cents = 1 where reference = 'ES-ALICE1';
-  if found then raise exception 'FAIL alice was able to update her order price'; end if;
-  raise notice 'ok  alice cannot update order (0 rows affected)';
+  begin
+    update public.orders set price_cents = 1 where reference = 'ES-ALICE1';
+    if found then raise exception 'FAIL alice was able to update her order price'; end if;
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'ok  alice cannot update her order';
 end $$;
 do $$ begin
-  update public.profiles set role = 'admin' where id = auth.uid();
-  if found then raise exception 'FAIL alice escalated her own role'; end if;
+  begin
+    update public.profiles set role = 'admin' where id = auth.uid();
+    if found then raise exception 'FAIL alice escalated her own role'; end if;
+  exception when insufficient_privilege then null;
+  end;
   raise notice 'ok  alice cannot change her role';
 end $$;
 do $$ begin
@@ -103,6 +110,14 @@ do $$ begin
     raise notice 'ok  anon cannot read orders';
   end;
 end $$;
+
+-- Service role (server code) -----------------------------------------------
+reset role;
+set role service_role;
+select pg_temp.expect('service role can read every order', (select count(*) from public.orders), 2);
+update public.orders set price_cents = price_cents where reference = 'ES-ALICE1';
+select pg_temp.expect('service role can update orders', (select count(*) from public.orders where reference = 'ES-ALICE1'), 1);
+reset role;
 
 -- Constraints ---------------------------------------------------------------
 reset role;

@@ -53,6 +53,22 @@ State at handoff: everything below is on branch `claude/festive-wright-cngnzy`. 
 - Five short silent films built with camera moves and dissolves, with no AI generation and on-screen "demonstration / does not exist" titles.
 - Both are reproducible from `scripts/demo-media/`.
 
+## Supabase project
+
+- **Project:** "paulanthony-alt's Project" (ref `gvmqkfaocxejomogqlkh`, us-east-2, free plan).
+- **Database:**
+  - both migrations are applied and recorded in its migration history;
+  - 18 tables, all with RLS;
+  - private `order-uploads` and `deliverables` buckets.
+- **Auth:**
+  - email confirmation on, minimum password length 10;
+  - site URL and redirects point at `http://localhost:3000` for now.
+- **Data:** empty. The temporary test accounts and orders were deleted after verification.
+- **Still to do:**
+  - set the hosting env vars (URL, anon key, service-role key; all three are on the project's API settings page);
+  - after deploying, change the Site URL and redirect URLs to the real domain;
+  - sign up and promote your account to admin (`docs/DEPLOYMENT.md` step 5).
+
 ## Configuration
 
 `.env.example` documents every variable. For a quick local run, use `DATA_BACKEND=local` and `npm run seed:local`.
@@ -73,7 +89,8 @@ Run on 2026-12-08:
 | --- | --- |
 | Type check | Clean |
 | Vitest | 48/48 |
-| RLS (PostgreSQL 16) | 24/24 |
+| RLS (PostgreSQL 16) | 26/26 |
+| Live Supabase workflow | 5/5 stages |
 | Playwright | 41 passed, 1 skipped (mobile-only test on desktop) |
 | Production build | Succeeds |
 
@@ -86,8 +103,8 @@ Details are in `docs/TESTING.md`.
 
 ## Known limitations
 
-1. **The Supabase Storage upload path is untested against a live project.** It was exercised only through the local driver. Verify on staging (`docs/DEPLOYMENT.md`).
-2. **Supabase Auth email flows** (confirmation and password reset) and **Stripe Checkout** have been written but not run against the real services.
+1. **Supabase Auth email flows** (confirmation and password reset) and **Stripe Checkout** have been written but not run against the real services. Uploads, downloads, sign-in and the whole workflow **have** been verified on a live Supabase project.
+2. **Supabase free plan:** 50 MB per upload. Large final films need the Pro plan.
 3. **No email sending.** Notifications are queued as `skipped`.
 4. **Retention and deletion are not automated.** The policy is in `docs/OPERATIONS.md`.
 5. No refund UI, tax handling or invoices.
@@ -110,7 +127,7 @@ Details are in `docs/TESTING.md`.
 
 ## Next priorities
 
-1. Supabase staging project: verify uploads, downloads and auth emails, and create the first admin.
+1. Supabase: the project exists and is configured (see "Supabase project" below). Next, deploy the site, point the auth URLs at the real domain, test the auth emails and create the first admin.
 2. Email provider plus notification templates.
 3. Real business details, attorney-reviewed legal pages and a verified turnaround.
 4. Scheduled retention job.

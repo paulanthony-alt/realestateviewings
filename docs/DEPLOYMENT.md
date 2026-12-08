@@ -5,9 +5,9 @@ Nothing in this repository has been deployed, and no paid account has been creat
 ## 1. Supabase
 
 1. Create a project. The free tier is enough for testing.
-2. Apply the migration. Either:
+2. Apply both migrations in order. Either:
    - run `supabase link` and then `supabase db push`, or
-   - paste `supabase/migrations/20261208000000_initial_schema.sql` into the SQL editor.
+   - paste each file from `supabase/migrations/` into the SQL editor.
 3. The migration creates the storage buckets `order-uploads` (private), `deliverables` (private) and `portfolio` (public). Confirm they exist under Storage.
    - Set bucket file-size limits to match `src/config/production.ts`: 30 MB for photos and 2 GB for deliverables. A 2 GB limit needs a paid plan, so lower it if you stay on the free tier.
 4. Set up Auth:
@@ -21,7 +21,11 @@ Nothing in this repository has been deployed, and no paid account has been creat
 6. Copy the project URL, anon key and service-role key into the host's environment.
    - The service-role key must **never** get a `NEXT_PUBLIC_` prefix.
 
-> **Untested against a live project:** uploads use `createSignedUploadUrl` followed by a raw `PUT` of the file body (`src/lib/backend/supabase/driver.ts`). That matches Supabase's signed-upload endpoint, but it has only been exercised against the local driver here. Verify one photo upload and one deliverable upload on a staging project before launch. If it fails, switch the browser to `supabase.storage.from(bucket).uploadToSignedUrl(path, token, file)`.
+> **Verified against a live project (2026-12-08):** the full order → delivery workflow (`playwright.staging.config.ts`) passed on a real Supabase project. That covers photo and video uploads via signed upload URLs, signed downloads, password sign-in, RLS reads, and the server-side workflow. Direct API attempts with the public key were refused: anonymous reads, customer writes and self-promotion to admin.
+>
+> **Apply both migrations.** `20261208000001_role_grants.sql` is required. Current Supabase projects don't grant table privileges to the API roles by default; without it, every server write and every customer read fails with "permission denied".
+>
+> **Free plan upload cap:** Supabase's free plan limits each upload to 50 MB, whatever the bucket setting. Photos (30 MB max) are fine. Final films over 50 MB need the Pro plan, or a lower bitrate.
 
 ## 2. Hosting (Vercel or any Node host)
 
@@ -64,5 +68,5 @@ Switching to live keys is a business decision for the owner. Review prices, tax 
 - [ ] Verified turnaround. Set `turnaround.verified = true` only once it has been measured.
 - [ ] Email provider for notifications (`docs/INTEGRATIONS.md`).
 - [ ] Retention jobs (`docs/OPERATIONS.md`).
-- [ ] Staging check of uploads, deliverable upload and signed downloads on Supabase.
+- [ ] Re-run `playwright.staging.config.ts` against the deployed URL, using temporary test accounts, then delete them.
 - [ ] Domain, analytics (if any) and a cookie notice if analytics uses cookies.

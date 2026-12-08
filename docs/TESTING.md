@@ -4,7 +4,8 @@
 | --- | --- | --- |
 | Type check | `npm run typecheck` | Clean |
 | Unit (Vitest) | `npm test` | 48 passed |
-| Database / RLS | `npm run test:db` (needs a local Postgres) | 24 checks passed on PostgreSQL 16 |
+| Database / RLS | `npm run test:db` (needs a local Postgres) | 26 checks passed on PostgreSQL 16 |
+| Live Supabase (staging) | `E2E_BASE_URL=… npx playwright test -c playwright.staging.config.ts` | Full workflow: 5/5 stages passed on 2026-12-08 |
 | End-to-end (Playwright) | `npm run test:e2e` | 41 passed, 1 skipped (the mobile-only test on desktop) |
 | Production build | `npm run build` | Succeeds |
 
@@ -24,11 +25,12 @@
 
 ## RLS tests: `supabase/tests/rls_test.sql`
 
-These apply the real migration on top of a minimal Supabase stand-in (`auth.uid()`, roles and storage schema). The 24 checks assert that:
+These apply the real migrations on top of a minimal Supabase stand-in (`auth.uid()`, roles and storage schema). The stand-in gives the API roles **no** default table privileges, like current Supabase projects. An earlier stand-in did, which hid a missing-grants bug that only showed up on a live project. The 26 checks assert that:
 
 - the profile trigger creates a profile;
 - customers see only their own orders and profile, only customer-visible events, only published deliverables, and nothing from internal notes, production plans, generation jobs, QA checks or the audit log;
 - customers cannot update an order, change their own role or insert orders directly;
+- the service role (server code) can read and write;
 - admins see everything;
 - anonymous users cannot read orders;
 - `submitted` orders require the acknowledgements, and published deliverables require QA (constraints).
@@ -55,6 +57,6 @@ These run against a production build with the local backend and freshly seeded f
 
 ## Not covered by automation
 
-- Live Supabase Storage uploads (see `docs/DEPLOYMENT.md`) and Supabase Auth email flows.
+- Supabase Auth email flows (sign-up confirmation and password reset). The staging run creates test users with the admin API.
 - Stripe Checkout end-to-end. The code path is written but has not run against Stripe; use test mode.
 - Visual regression. Screens were reviewed manually at 1440 px and 390 px.

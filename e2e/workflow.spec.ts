@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN, CUSTOMER, signIn } from "./helpers";
@@ -169,9 +169,10 @@ test.describe.serial("order → production → delivery", () => {
     await page.goto(orderUrl);
     const link = page.getByRole("link", { name: /^Download/ });
     await expect(link).toBeVisible();
-    const res = await page.request.get((await link.getAttribute("href"))!);
-    expect(res.status()).toBe(200);
-    expect(res.headers()["content-disposition"]).toContain("attachment");
+    // A real click: the signed URL must be served as an attachment with the file's bytes.
+    const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+    expect(download.suggestedFilename()).toMatch(/-final-landscape-v1\.mp4$/);
+    expect(statSync(await download.path()).size).toBe(64 * 1024);
   });
 });
 
